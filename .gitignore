@@ -1,14 +1,18 @@
-# dependencies
-node_modules/
-
-# next.js
-.next/
-out/
-
-# env
+# IDE settings and local environment files
+.vscode/
+.idea/
 .env
 .env.local
+*.log
 
-# python
-__pycache__/
-venv/
+# Python backend
+backend/.venv/
+backend/.pytest_cache/
+**__pycache__/
+
+# Next.js frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/tsconfig.tsbuildinfo
