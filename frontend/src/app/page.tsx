@@ -1,7 +1,6 @@
 // src/app/page.tsx
 'use client';
 
-import { useAuth } from '@/contexts/auth';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,7 +8,6 @@ import { ArrowRight, CheckCircle, Users, Zap, Moon, Sun, Star, Shield, Globe, Ca
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function HomePage() {
-  const { user } = useAuth();
 
   const features = [
     {
@@ -88,31 +86,13 @@ export default function HomePage() {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="flex flex-col sm:flex-row sm:justify-start gap-4"
               >
-                {user ? (
-                  <Link
-                    href="/dashboard"
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl"
-                  >
-                    Go to Dashboard
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                ) : (
-                  <>
-                    <Link
-                      href="/dashboard"
-                      className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl"
-                    >
-                      Get started
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </Link>
-                    <Link
-                      href="/register"
-                      className="bg-white text-gray-800 px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center hover:bg-gray-100 transition-all border border-gray-200 shadow hover:shadow-md dark:bg-gray-800 dark:text-white dark:border-gray-700"
-                    >
-                      Register
-                    </Link>
-                  </>
-                )}
+                <Link
+                  href="/dashboard"
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl"
+                >
+                  Go to Dashboard
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
               </motion.div>
 
               {/* Feature highlights */}
@@ -332,10 +312,10 @@ export default function HomePage() {
               </p>
               <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
                 <Link
-                  href={user ? "/dashboard" : "/dashboard"}
+                  href="/dashboard"
                   className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl"
                 >
-                  {user ? "Go to Dashboard" : "Start Using Now"}
+                  Start Using Now
                 </Link>
                 <Link
                   href="/features"

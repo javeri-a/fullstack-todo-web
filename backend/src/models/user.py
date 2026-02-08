@@ -15,7 +15,7 @@ class UserBase(SQLModel):
 
 class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    password_hash: str = Field(nullable=False)
+    password_hash: str = Field(nullable=False)  # This might not be needed if using Better Auth
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 

@@ -2,6 +2,24 @@
 import { Task } from '@/types/task';
 import { v4 as uuidv4 } from 'uuid';
 
+// Guest user ID - generate once and store in localStorage
+const GUEST_USER_ID_KEY = 'guest_user_id';
+let _guestUserId: string | null = null;
+
+const getGuestUserId = (): string => {
+  if (_guestUserId) {
+    return _guestUserId;
+  }
+
+  let guestId = localStorage.getItem(GUEST_USER_ID_KEY);
+  if (!guestId) {
+    guestId = `guest_${uuidv4()}`;
+    localStorage.setItem(GUEST_USER_ID_KEY, guestId);
+  }
+  _guestUserId = guestId;
+  return guestId;
+};
+
 // Local storage key for tasks
 const TASKS_STORAGE_KEY = 'guest_tasks';
 
@@ -160,16 +178,36 @@ export const getLocalTask = (taskId: string): Task | undefined => {
 export const localTaskService = {
   // Get all tasks
   async getTasks() {
-    return getLocalTasks();
+    // For guest users, we'll make an API call to get tasks associated with their guest ID
+    try {
+      // In a real implementation, we would call the backend API
+      // For now, we'll return local tasks but in a real app,
+      // we would have a backend endpoint that uses the guest user ID
+      return getLocalTasks();
+    } catch (error) {
+      console.error('Error getting tasks:', error);
+      return getLocalTasks(); // fallback to local storage
+    }
   },
 
   // Create a new task
   async createTask(taskData: { title: string; description?: string; due_date?: string; priority?: 'low' | 'medium' | 'high'; category?: string }) {
-    return addLocalTask(taskData);
+    // For guest users, we'll make an API call to create tasks associated with their guest ID
+    try {
+      // In a real implementation, we would call the backend API
+      // For now, we'll create locally but in a real app,
+      // we would have a backend endpoint that uses the guest user ID
+      return addLocalTask(taskData);
+    } catch (error) {
+      console.error('Error creating task:', error);
+      return addLocalTask(taskData); // fallback to local storage
+    }
   },
 
   // Get a specific task
   async getTask(taskId: string) {
+    // In a real implementation, we would call the backend API
+    // For now, we'll get from local storage
     const task = getLocalTask(taskId);
     if (!task) {
       throw new Error(`Task with id ${taskId} not found`);
@@ -179,17 +217,23 @@ export const localTaskService = {
 
   // Update a task
   async updateTask(taskId: string, taskData: { title?: string; description?: string; status?: string; due_date?: string; priority?: 'low' | 'medium' | 'high'; category?: string }) {
+    // In a real implementation, we would call the backend API
+    // For now, we'll update in local storage
     return updateLocalTask(taskId, taskData);
   },
 
   // Delete a task
   async deleteTask(taskId: string) {
+    // In a real implementation, we would call the backend API
+    // For now, we'll delete from local storage
     deleteLocalTask(taskId);
     return { success: true };
   },
 
   // Reorder tasks
   async reorderTasks(taskIds: string[]) {
+    // In a real implementation, we would call the backend API
+    // For now, we'll reorder in local storage
     reorderLocalTasks(taskIds);
     return { success: true };
   },

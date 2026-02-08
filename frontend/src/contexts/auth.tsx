@@ -1,60 +1,61 @@
-// src/contexts/auth.tsx
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
-import { authService } from '@/services/authService';
+import { createContext, useContext, ReactNode, useEffect, useState } from 'react';
+import { authClient } from '@/lib/better-auth-client';
+import { useQuery } from '@tanstack/react-query';
 
 interface AuthContextType {
   user: any;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, firstName: string, lastName: string) => Promise<void>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<any>;
+  register: (email: string, password: string, firstName: string, lastName: string) => Promise<any>;
+  logout: () => Promise<void>;
   loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
 
+  // Get session data
+  const { data: session, isLoading, refetch } = useQuery({
+    queryKey: ['session'],
+    queryFn: async () => {
+      try {
+        const sessionData = await authClient.getSession();
+        return sessionData;
+      } catch (error) {
+        return null;
+      }
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Set the user ID in localStorage when session is available
   useEffect(() => {
-    // Check if user is already logged in
-    const token = localStorage.getItem('token');
-    if (token) {
-      // Verify token and get user info
-      authService.verifyToken()
-        .then(userData => {
-          setUser(userData);
-        })
-        .catch(() => {
-          // Token is invalid, clear it
-          localStorage.removeItem('token');
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+    if (session?.user?.id) {
+      localStorage.setItem('user_id', session.user.id);
     } else {
-      setLoading(false);
+      localStorage.removeItem('user_id');
     }
-  }, []);
+    setLoading(isLoading);
+  }, [session, isLoading]);
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await authService.login(email, password);
-      const { access_token } = response;
+      const result = await authClient.signIn.email({
+        email,
+        password,
+        callbackURL: '/dashboard',
+      });
       
-      // Store token in localStorage
-      localStorage.setItem('token', access_token);
+      if (result.error) {
+        throw new Error(result.error.message || 'Login failed');
+      }
       
-      // Set user data
-      const userData = await authService.verifyToken();
-      setUser(userData);
-      
-      // Redirect to dashboard
-      router.push('/dashboard');
+      // Refetch session after login
+      await refetch();
+      return result;
     } catch (error: any) {
       console.error('Login failed:', error);
       throw error;
@@ -63,34 +64,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = async (email: string, password: string, firstName: string, lastName: string) => {
     try {
-      const response = await authService.register(email, password, firstName, lastName);
-      const { token } = response;
-      const { access_token } = token;
+      const result = await authClient.signUp.email({
+        email,
+        password,
+        firstName,
+        lastName,
+      });
 
-      // Store token in localStorage
-      localStorage.setItem('token', access_token);
+      if (result.error) {
+        throw new Error(result.error.message || 'Registration failed');
+      }
 
-      // Set user data
-      const userData = await authService.verifyToken();
-      setUser(userData);
-
-      // Redirect to dashboard
-      router.push('/dashboard');
+      // Refetch session after registration
+      await refetch();
+      return result;
     } catch (error: any) {
       console.error('Registration failed:', error);
       throw error;
     }
   };
 
-  const logout = () => {
-    // Remove token from localStorage
-    localStorage.removeItem('token');
-    setUser(null);
-    router.push('/login');
+  const logout = async () => {
+    try {
+      await authClient.signOut();
+      localStorage.removeItem('user_id');
+      // Refetch session after logout
+      await refetch();
+    } catch (error: any) {
+      console.error('Logout failed:', error);
+      throw error;
+    }
   };
 
   const value = {
-    user,
+    user: session?.user || null,
     login,
     register,
     logout,

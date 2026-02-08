@@ -132,3 +132,30 @@ def delete_task(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
         )
+
+
+@router.patch("/{task_id}/complete", response_model=TaskRead)
+def toggle_task_completion(
+    task_id: UUID,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session)
+) -> Any:
+    """
+    Toggle the completion status of a specific task for the authenticated user.
+    """
+    task_service = TaskService(session)
+
+    task = task_service.get_task_by_id(task_id, current_user.id)
+    if not task:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found"
+        )
+
+    # Toggle the status
+    new_status = "completed" if task.status != "completed" else "pending"
+
+    task_update = TaskUpdate(status=new_status)
+    updated_task = task_service.update_task(task_id, current_user.id, task_update)
+
+    return updated_task
